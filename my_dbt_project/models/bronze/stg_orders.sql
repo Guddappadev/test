@@ -10,7 +10,7 @@ select
     customer_id,
     order_date,
     upper(trim(status_code)) as order_status,
-    cast(order_amount as number) as order_amount,
+    cast(order_amount as int) as order_amount,
   TIER_ID, COUNTRY_CODE
 from {{ ref("orders") }}
 
