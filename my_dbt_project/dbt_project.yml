@@ -42,9 +42,7 @@ tests:
   +store_failures: true
   +database: DBT_DEMO
   +schema: test_results
-on-run-end:
-  - "{{ log_model_results(manifest=manifest, run_results=run_results) }}"
-  - "{{ log_test_results(run_results=run_results) }}"
+
 
 
 
