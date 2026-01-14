@@ -1,0 +1,4 @@
+tier_id,tier_name,min_spend,max_spend
+1,Bronze,0,999
+2,Silver,1000,4999
+3,Gold,5000,99999

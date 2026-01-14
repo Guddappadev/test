@@ -1,0 +1,12 @@
+exposures:
+  - name: Executive Dashboard for customer and sales
+    label: "Sales Performance – Global"
+    type: dashboard
+    url: "https://606a7711.us1a.app.preset.io/superset/dashboard/11/?edit=true&native_filters_key=pwbmrZlKMj07049phbAT-WmMx0ygajFC9vQYsOvrcdNumw2u0UM-47gzEC8Tl8VB"
+    maturity: high
+    owner:
+      name: Analytics Team
+      email: analytics@company.com
+    depends_on:
+      - ref('fact_order_w_dimension')
+     

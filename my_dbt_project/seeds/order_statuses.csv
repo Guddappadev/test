@@ -1,0 +1,5 @@
+status_code,status_description
+CREATED,Order Created
+PAID,Payment Completed
+SHIPPED,Order Shipped
+CANCELLED,Order Cancelled

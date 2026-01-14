@@ -1,0 +1,45 @@
+snapshots:
+  - name: dim_customer_tiers
+    relation: ref('stg_customer_tiers')
+    config:
+      target_schema: silver
+      unique_key: tier_id
+      strategy: check
+      check_cols: ['SURROGATE_KEY']
+      invalidate_hard_deletes: true
+
+  - name: fact_orders
+    relation: ref('stg_orders')
+    config:
+      target_schema: silver
+      unique_key: order_id
+      strategy: timestamp
+      updated_at: ORDER_DATE
+      hard_deletes: invalidate
+
+  - name: dim_countries
+    relation: ref('stg_countries')
+    config:
+      target_schema: silver
+      unique_key: country_code
+      strategy: check
+      check_cols: ['SURROGATE_KEY']
+      invalidate_hard_deletes: true
+
+  - name: dim_order_statuses
+    relation: ref('stg_order_statuses')
+    config:
+      target_schema: silver
+      unique_key: status_code
+      strategy: check
+      check_cols: ['status_description']
+      invalidate_hard_deletes: true
+
+  - name: dim_calendar
+    relation: ref('stg_calendar')
+    config:
+      target_schema: silver
+      unique_key: calendar_date
+      strategy: check
+      check_cols: ['calendar_id']
+      invalidate_hard_deletes: true

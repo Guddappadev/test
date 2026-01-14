@@ -1,0 +1,131 @@
+version: 2
+
+sources:
+  - name: landing
+    database: DBT_DEMO
+    schema: LANDING
+    tables:
+      - name: calendar
+      - name: countries
+      - name: customer_tiers
+      - name: order_statuses
+      - name: orders
+
+  - name: bronze
+    database: DBT_DEMO
+    schema: bronze
+    tables:
+      - name: stg_calendar
+      - name: stg_countries
+      - name: stg_customer_tiers
+      - name: stg_order_statuses
+      - name: stg_orders
+
+models:
+  - name: stg_calendar
+    description: The stg_calendar model provides essential calendar data, including dates, years, months, days, and weekend indicators. This information is crucial for businesses to analyze trends, plan operations, and make informed decisions based on time-related insights, such as identifying peak periods or scheduling activities effectively.
+    columns:
+      - name: calendar_date
+        description: The specific date in the calendar, represented in the date format.
+        data_type: date
+        tests:
+          - not_null
+          - unique
+      - name: year
+        description: The year component of the calendar date, represented as a numeric value.
+        data_type: number
+        tests:
+          - not_null
+      - name: month
+        description: Represents the month of the calendar date, ranging from 1 (January) to 12 (December).
+        data_type: number
+        tests:
+          - not_null
+      - name: day
+        data_type: number
+        description: Represents the day of the month extracted from the calendar date.
+      - name: is_weekend
+        data_type: boolean
+        description: Indicates whether the calendar date falls on a weekend. Returns true for Saturday and Sunday, and false for weekdays.
+        data_tests:
+          - accepted_values:
+              values:
+                - "true"
+                - "false"
+  - name: stg_customer_tiers
+    tests:
+      - min_max_spend
+
+    description: The stg_customer_tiers model extracts customer tier information from the DBT_DEMO.LANDING.customer_tiers table, including tier ID, tier name, minimum spend, and maximum spend. This model serves as a staging layer for further transformations and analysis of customer tier data.
+
+    columns:
+      - name: tier_id
+        description: A unique identifier for each customer tier.
+        data_type: number
+        data_tests:
+          - unique
+          - not_null
+      - name: tier_name
+        description: The name of the customer tier, representing the classification or level assigned to customers based on their spending range.
+        data_type: varchar
+        data_tests:
+          - not_null
+      - name: min_spend
+        description: The minimum amount of money a customer needs to spend to qualify for this tier.
+        data_type: number
+
+      - name: max_spend
+        description: The maximum spending amount that defines the upper limit for a specific customer tier.
+        data_type: number
+  - name: stg_countries
+    description: The stg_countries model extracts country-related data including country codes, country names, and regions from the DBT_DEMO.LANDING.countries table. It serves as a staging model to prepare and organize this data for further transformations and analysis.
+    columns:
+      - name: country_code
+        description: A unique identifier representing the code of a country.
+        data_type: varchar
+        data_tests:
+          - validate_country_code_length
+      - name: country_name
+        description: The name of the country.
+        data_type: varchar
+      - name: region
+        description: The geographical region to which the country belongs, typically used for categorization and analysis.
+        data_type: varchar
+  - name: stg_orders
+    description: The stg_orders model extracts and transforms order data from the DBT_DEMO.LANDING.orders table. It includes key details such as order ID, customer ID, order date, tier ID, country code, status code, and order amount, providing a foundational dataset for further analysis and reporting.
+    columns:
+      - name: order_id
+        description: A unique identifier for each order in the dataset.
+        data_type: number
+        tests:
+          - unique
+      - name: customer_id
+        description: Unique identifier for the customer associated with the order.
+        data_type: number
+      - name: order_date
+        description: The date on which the order was placed.
+        data_type: date
+      - name: tier_id
+        description: Represents the tier level associated with the order, which may indicate customer segmentation or membership level.
+        data_type: number
+        tests:
+          - relationships:
+              field: TIER_ID
+              to: ref('stg_customer_tiers')
+      - name: country_code
+        description: Represents the code of the country associated with the order, typically in ISO 3166-1 alpha-2 format.
+        data_type: varchar
+        tests:
+          - relationships:
+              field: COUNTRY_CODE
+              to: ref('countries')
+              severity: warn
+                    
+      - name: status_code
+        description: Represents the current status of the order, such as pending, completed, or canceled.
+        data_type: varchar
+      - name: order_amount
+        description: The total monetary value of the order, represented in the local currency.
+        data_type: number
+        tests:
+          - not_null
